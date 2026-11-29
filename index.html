@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Netick Arena Sample</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1117;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #unity-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      background: #0d1117;
+      outline: none;
+    }
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0d1117;
+      color: #e6edf3;
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loading-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    #progress-track {
+      width: min(320px, 75vw);
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+    #loading-status {
+      font-size: 13px;
+      color: #8b949e;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading-overlay">
+    <div id="loading-title">Netick Arena Sample</div>
+    <div id="progress-track"><div id="progress-fill"></div></div>
+    <div id="loading-status">Loading...</div>
+  </div>
+  <script src="Build/arena-shooter.loader.js"></script>
+  <script>
+    (function () {
+      var canvas = document.getElementById("unity-canvas");
+      var overlay = document.getElementById("loading-overlay");
+      var fill = document.getElementById("progress-fill");
+      var statusText = document.getElementById("loading-status");
+
+      var config = {
+        dataUrl: "Build/arena-shooter.data.unityweb",
+        frameworkUrl: "Build/arena-shooter.framework.js.unityweb",
+        codeUrl: "Build/arena-shooter.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Netick",
+        productName: "Netick Arena Sample",
+        productVersion: "1.0",
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+      };
+
+      createUnityInstance(canvas, config, function (progress) {
+        var pct = Math.round(progress * 100);
+        fill.style.width = pct + "%";
+        statusText.textContent = pct < 100 ? ("Loading " + pct + "%") : "Starting...";
+      }).then(function () {
+        overlay.classList.add("hidden");
+        setTimeout(function () { overlay.remove(); }, 300);
+      }).catch(function (err) {
+        statusText.textContent = "Failed to load: " + err;
+        console.error(err);
+      });
+    })();
+  </script>
+</body>
+</html>
